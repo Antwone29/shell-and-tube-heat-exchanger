@@ -1,0 +1,2630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shell-and-Tube Heat Exchanger Design &amp; Analysis Simulator | C&amp;PE 611</title>
+<style>
+  :root {
+    --navy-900: #0f172a;
+    --navy-800: #1e293b;
+    --navy-700: #334155;
+    --slate-600: #475569;
+    --slate-500: #64748b;
+    --slate-400: #94a3b8;
+    --slate-300: #cbd5e1;
+    --slate-200: #e2e8f0;
+    --slate-100: #f1f5f9;
+    --slate-50: #f8fafc;
+    --white: #ffffff;
+    --hot: #e11d48;
+    --hot-light: #ffe4e6;
+    --hot-dark: #9f1239;
+    --cold: #0284c7;
+    --cold-light: #e0f2fe;
+    --cold-dark: #075985;
+    --emerald: #059669;
+    --emerald-light: #d1fae5;
+    --amber: #d97706;
+    --amber-light: #fef3c7;
+    --danger: #dc2626;
+    --danger-light: #fee2e2;
+    --indigo: #4f46e5;
+    --radius: 10px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background-color: var(--slate-100);
+    color: var(--navy-900);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+    color: var(--white);
+    padding: 1rem 1.5rem;
+    border-bottom: 3px solid var(--cold);
+    box-shadow: var(--shadow-md);
+  }
+
+  .header-inner {
+    max-width: 1540px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .course-badge {
+    background: rgba(2, 132, 199, 0.25);
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    color: #7dd3fc;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .brand p {
+    font-size: 0.82rem;
+    color: var(--slate-400);
+    margin-top: 0.2rem;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .btn-tool {
+    background: rgba(255, 255, 255, 0.09);
+    color: var(--slate-100);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 0.42rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .btn-tool:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  .btn-tool.primary {
+    background: var(--cold);
+    border-color: #7dd3fc;
+    color: var(--white);
+  }
+
+  .btn-tool.primary:hover {
+    background: var(--cold-dark);
+  }
+
+  .preset-bar {
+    max-width: 1540px;
+    margin: 0.75rem auto 0;
+    padding-top: 0.65rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .preset-label {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--slate-400);
+    margin-right: 0.2rem;
+    font-weight: 600;
+  }
+
+  .btn-preset {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--slate-100);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 0.34rem 0.68rem;
+    border-radius: 7px;
+    font-size: 0.76rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-preset:hover {
+    background: rgba(2, 132, 199, 0.35);
+    border-color: #38bdf8;
+    color: var(--white);
+  }
+
+  .btn-preset.active {
+    background: var(--cold);
+    border-color: #7dd3fc;
+    color: var(--white);
+    font-weight: 600;
+  }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: var(--navy-900);
+    color: var(--white);
+    border: 1px solid #38bdf8;
+    padding: 0.75rem 1.1rem;
+    border-radius: 9px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+    z-index: 1000;
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition: all 0.25s ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Navigation Tabs */
+  .nav-tabs {
+    background: var(--white);
+    border-bottom: 1px solid var(--slate-200);
+    padding: 0 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .nav-inner {
+    max-width: 1540px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 0.85rem 1.1rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--slate-600);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .tab-btn:hover {
+    color: var(--navy-900);
+    background: var(--slate-50);
+  }
+
+  .tab-btn.active {
+    color: var(--cold);
+    border-bottom-color: var(--cold);
+  }
+
+  .tab-badge {
+    background: var(--slate-200);
+    color: var(--navy-800);
+    font-size: 0.7rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 99px;
+    font-weight: 700;
+  }
+
+  .tab-btn.active .tab-badge {
+    background: var(--cold-light);
+    color: var(--cold-dark);
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1540px;
+    margin: 1.25rem auto;
+    padding: 0 1.5rem 2.5rem;
+  }
+
+  .tab-panel {
+    display: none;
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+  /* Sandbox Grid */
+  .sandbox-grid {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  @media (max-width: 1120px) {
+    .sandbox-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 1.1rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .card:last-child {
+    margin-bottom: 0;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--slate-100);
+  }
+
+  .card-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--navy-800);
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .dot-hot { width: 10px; height: 10px; border-radius: 50%; background: var(--hot); display: inline-block; }
+  .dot-cold { width: 10px; height: 10px; border-radius: 50%; background: var(--cold); display: inline-block; }
+  .dot-geo { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); display: inline-block; }
+
+  /* Mode Switcher Pill */
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--slate-100);
+    padding: 0.25rem;
+    border-radius: 8px;
+    border: 1px solid var(--slate-200);
+    margin-bottom: 0.9rem;
+  }
+
+  .mode-btn {
+    border: none;
+    background: transparent;
+    padding: 0.45rem 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--slate-600);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .mode-btn.active {
+    background: var(--white);
+    color: var(--navy-900);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Form Controls */
+  .control-group {
+    margin-bottom: 0.85rem;
+  }
+
+  .control-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .control-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.25rem;
+    font-size: 0.8rem;
+  }
+
+  .control-label {
+    font-weight: 600;
+    color: var(--navy-700);
+  }
+
+  .control-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: var(--navy-900);
+    background: var(--slate-100);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+  }
+
+  .control-val.hot { background: var(--hot-light); color: var(--hot-dark); }
+  .control-val.cold { background: var(--cold-light); color: var(--cold-dark); }
+
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    border-radius: 4px;
+    background: var(--slate-200);
+    outline: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--navy-800);
+    border: 2px solid var(--white);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    cursor: pointer;
+  }
+
+  input[type="range"].hot-slider::-webkit-slider-thumb { background: var(--hot); }
+  input[type="range"].cold-slider::-webkit-slider-thumb { background: var(--cold); }
+  input[type="range"].geo-slider::-webkit-slider-thumb { background: var(--emerald); }
+
+  select.form-select {
+    width: 100%;
+    padding: 0.45rem 0.65rem;
+    border-radius: 7px;
+    border: 1px solid var(--slate-200);
+    background: var(--slate-50);
+    color: var(--navy-900);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .fouling-markers {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    color: var(--slate-500);
+    margin-top: 0.2rem;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .fouling-markers span {
+    cursor: pointer;
+    text-decoration: underline dotted;
+  }
+
+  .fouling-markers span:hover {
+    color: var(--navy-900);
+  }
+
+  /* Alert Banner */
+  .alert-banner {
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.1rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    border: 1px solid transparent;
+  }
+
+  .alert-ok { background: var(--emerald-light); color: #065f46; border-color: #a7f3d0; }
+  .alert-warn { background: var(--amber-light); color: #92400e; border-color: #fde68a; }
+  .alert-danger { background: var(--danger-light); color: #991b1b; border-color: #fecaca; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.85rem;
+    margin-bottom: 1.1rem;
+  }
+
+  @media (max-width: 1320px) {
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media (max-width: 680px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .kpi-card {
+    background: var(--white);
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius);
+    padding: 0.85rem 0.95rem;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .kpi-title {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+    color: var(--slate-500);
+    margin-bottom: 0.35rem;
+  }
+
+  .kpi-value {
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: var(--navy-900);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+  }
+
+  .kpi-sub {
+    font-size: 0.74rem;
+    color: var(--slate-600);
+    margin-top: 0.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+  }
+
+  .badge-pill {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.12rem 0.45rem;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+
+  .badge-green { background: var(--emerald-light); color: #065f46; }
+  .badge-amber { background: var(--amber-light); color: #92400e; }
+  .badge-red { background: var(--danger-light); color: #991b1b; }
+
+  /* Visuals Two-Column */
+  .visuals-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.1rem;
+    margin-bottom: 1.1rem;
+  }
+
+  @media (max-width: 900px) {
+    .visuals-grid { grid-template-columns: 1fr; }
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 270px;
+    background: var(--slate-50);
+    border-radius: 8px;
+    border: 1px solid var(--slate-200);
+    overflow: hidden;
+  }
+
+  .canvas-wrap.tall {
+    height: 360px;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Thermal Resistance Breakdown Bar */
+  .res-bar-container {
+    margin: 0.75rem 0;
+  }
+
+  .res-bar {
+    height: 22px;
+    width: 100%;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    background: var(--slate-200);
+  }
+
+  .res-seg {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--white);
+    transition: width 0.2s ease;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .res-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 0.45rem;
+    font-size: 0.75rem;
+    color: var(--slate-600);
+  }
+
+  .res-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* Live Equation Breakdown */
+  .eq-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.85rem;
+  }
+
+  @media (max-width: 820px) {
+    .eq-grid { grid-template-columns: 1fr; }
+  }
+
+  .eq-box {
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: 8px;
+    padding: 0.75rem 0.9rem;
+    font-size: 0.8rem;
+  }
+
+  .eq-box-title {
+    font-weight: 700;
+    color: var(--navy-800);
+    margin-bottom: 0.3rem;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .eq-formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.77rem;
+    color: var(--slate-700);
+    line-height: 1.5;
+  }
+
+  .eq-result {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 700;
+    color: var(--indigo);
+    margin-top: 0.25rem;
+  }
+
+  /* Tab 2 Parametric Charts */
+  .charts-two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (max-width: 980px) {
+    .charts-two-col { grid-template-columns: 1fr; }
+  }
+
+  .chart-note {
+    font-size: 0.8rem;
+    color: var(--slate-600);
+    margin-top: 0.65rem;
+    background: var(--slate-50);
+    padding: 0.65rem 0.85rem;
+    border-radius: 7px;
+    border-left: 3px solid var(--cold);
+  }
+
+  /* Tab 3 Challenges */
+  .challenge-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (max-width: 920px) {
+    .challenge-layout { grid-template-columns: 1fr; }
+  }
+
+  .challenge-item {
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--slate-200);
+    border-radius: 8px;
+    margin-bottom: 0.6rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--white);
+  }
+
+  .challenge-item:hover {
+    border-color: var(--cold);
+    background: var(--slate-50);
+  }
+
+  .challenge-item.active {
+    border-color: var(--cold);
+    background: var(--cold-light);
+  }
+
+  .challenge-item.solved {
+    border-left: 4px solid var(--emerald);
+  }
+
+  .challenge-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: var(--navy-900);
+    margin-bottom: 0.25rem;
+    gap: 0.4rem;
+  }
+
+  .challenge-item-desc {
+    font-size: 0.76rem;
+    color: var(--slate-600);
+  }
+
+  .spec-checklist {
+    list-style: none;
+    margin: 0.85rem 0;
+  }
+
+  .spec-checklist li {
+    padding: 0.55rem 0.75rem;
+    border-radius: 7px;
+    margin-bottom: 0.45rem;
+    font-size: 0.84rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid var(--slate-200);
+    background: var(--slate-50);
+  }
+
+  .spec-checklist li.pass {
+    background: var(--emerald-light);
+    border-color: #a7f3d0;
+    color: #065f46;
+    font-weight: 600;
+  }
+
+  .spec-checklist li.fail {
+    background: var(--danger-light);
+    border-color: #fecaca;
+    color: #991b1b;
+  }
+
+  .btn-primary {
+    background: var(--cold);
+    color: var(--white);
+    border: none;
+    padding: 0.6rem 1.1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-primary:hover { background: var(--cold-dark); }
+
+  .btn-secondary {
+    background: var(--slate-200);
+    color: var(--navy-900);
+    border: none;
+    padding: 0.6rem 1.1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-secondary:hover { background: var(--slate-300); }
+
+  .hint-box {
+    margin-top: 0.85rem;
+    padding: 0.75rem 0.9rem;
+    background: var(--amber-light);
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: #92400e;
+    display: none;
+  }
+
+  .hint-box.visible { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>
+        Shell-and-Tube Heat Exchanger Design &amp; Analysis Simulator
+        <span class="course-badge">C&amp;PE 611</span>
+      </h1>
+      <p>Unit Operations Design &bull; LMTD, F<sub>T</sub> Correction, Fouling Resistance &amp; Hydraulic Trade-Offs</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-tool primary" id="btnCopyShareLink" title="Encode all parameters, mode, tab, and solved challenges into #cfg=... URL hash">
+        &#128279; Copy Scenario Link
+      </button>
+      <button class="btn-tool" id="btnDownloadHtml" title="Download self-contained .html file with current state embedded as default">
+        &#11015; Download Standalone .HTML
+      </button>
+      <button class="btn-tool" id="btnResetDefaults" title="Reset all parameters to nominal Crude Oil Cooler defaults">
+        &#8634; Reset Defaults
+      </button>
+    </div>
+  </div>
+
+  <div class="preset-bar">
+    <span class="preset-label">Presets:</span>
+    <button class="btn-preset active" data-preset="crude">Crude Oil Cooler</button>
+    <button class="btn-preset" data-preset="condenser">Steam Heater / Condenser</button>
+    <button class="btn-preset" data-preset="tempcross">Temp Cross Warning Case</button>
+    <button class="btn-preset" data-preset="fouling">Heavy Fouling Service</button>
+  </div>
+</header>
+
+<nav class="nav-tabs">
+  <div class="nav-inner">
+    <button class="tab-btn active" data-tab="sandbox">
+      1. Design &amp; Rating Sandbox
+      <span class="tab-badge">Live Solver</span>
+    </button>
+    <button class="tab-btn" data-tab="parametric">
+      2. LMTD vs. &epsilon;-NTU &amp; Trade-Off Curves
+      <span class="tab-badge">F<sub>T</sub> &amp; &Delta;P Charts</span>
+    </button>
+    <button class="tab-btn" data-tab="challenges">
+      3. Concept Check &amp; Sizing Challenge
+      <span class="tab-badge" id="challengeScoreBadge">0 / 5 Solved</span>
+    </button>
+  </div>
+</nav>
+
+<main>
+  <!-- ========================================================= -->
+  <!-- TAB 1: DESIGN & RATING SANDBOX                            -->
+  <!-- ========================================================= -->
+  <section id="tab-sandbox" class="tab-panel active">
+    <div class="sandbox-grid">
+      <!-- LEFT COLUMN: CONTROLS -->
+      <div>
+        <!-- Solver Mode & Configuration -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="dot-geo"></span> Solver Mode &amp; Flow Configuration</span>
+          </div>
+
+          <div class="mode-switch">
+            <button class="mode-btn active" id="btnModeSizing">Sizing Mode (Solve A<sub>req</sub>)</button>
+            <button class="mode-btn" id="btnModeRating">Rating Mode (Solve T<sub>out</sub>)</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">TEMA Flow Configuration</span>
+              <span class="control-val" id="valConfigBadge">1-2 S&amp;T</span>
+            </div>
+            <select id="flowConfig" class="form-select">
+              <option value="counter">Counter-Current (1-1 Ideal)</option>
+              <option value="cocurrent">Co-Current / Parallel Flow (1-1)</option>
+              <option value="1-2" selected>1-2 Shell-and-Tube (1 Shell, 2+ Tube Passes)</option>
+              <option value="2-4">2-4 Shell-and-Tube (2 Shell, 4+ Tube Passes)</option>
+            </select>
+          </div>
+
+          <div class="control-group" id="groupAreaAvail">
+            <div class="control-label-row">
+              <span class="control-label" id="labelAreaInput">Available / Installed Area A<sub>installed</sub></span>
+              <span class="control-val" id="dispAreaAvail">85.0 m&sup2;</span>
+            </div>
+            <input type="range" id="areaAvail" min="10" max="400" step="1" value="85">
+          </div>
+        </div>
+
+        <!-- Hot Stream (Shell-side) -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="dot-hot"></span> Hot Stream (Shell-Side)</span>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Mass Flow Rate m&#775;<sub>h</sub></span>
+              <span class="control-val hot" id="dispMh">18.0 kg/s</span>
+            </div>
+            <input type="range" class="hot-slider" id="mh" min="1" max="50" step="0.5" value="18">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Specific Heat C<sub>p,h</sub></span>
+              <span class="control-val hot" id="dispCph">2.20 kJ/kg&middot;K</span>
+            </div>
+            <input type="range" class="hot-slider" id="cph" min="1.5" max="4.5" step="0.05" value="2.20">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Hot Inlet Temp T<sub>h,in</sub></span>
+              <span class="control-val hot" id="dispThin">160.0 &deg;C</span>
+            </div>
+            <input type="range" class="hot-slider" id="thin" min="60" max="250" step="1" value="160">
+          </div>
+
+          <div class="control-group" id="groupThout">
+            <div class="control-label-row">
+              <span class="control-label">Target Hot Outlet T<sub>h,out</sub></span>
+              <span class="control-val hot" id="dispThout">95.0 &deg;C</span>
+            </div>
+            <input type="range" class="hot-slider" id="thout" min="30" max="220" step="1" value="95">
+          </div>
+        </div>
+
+        <!-- Cold Stream (Tube-side) -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="dot-cold"></span> Cold Stream (Tube-Side)</span>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Mass Flow Rate m&#775;<sub>c</sub></span>
+              <span class="control-val cold" id="dispMc">24.0 kg/s</span>
+            </div>
+            <input type="range" class="cold-slider" id="mc" min="1" max="50" step="0.5" value="24">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Specific Heat C<sub>p,c</sub></span>
+              <span class="control-val cold" id="dispCpc">4.18 kJ/kg&middot;K</span>
+            </div>
+            <input type="range" class="cold-slider" id="cpc" min="1.5" max="4.5" step="0.02" value="4.18">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Cold Inlet Temp T<sub>c,in</sub></span>
+              <span class="control-val cold" id="dispTcin">25.0 &deg;C</span>
+            </div>
+            <input type="range" class="cold-slider" id="tcin" min="10" max="100" step="1" value="25">
+          </div>
+        </div>
+
+        <!-- Geometry, Heat Transfer & Fouling -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="dot-geo"></span> Geometry, Film Coefficients &amp; Fouling</span>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Inside Tube Film Coeff h<sub>i,base</sub></span>
+              <span class="control-val" id="dispHi">2800 W/m&sup2;&middot;K</span>
+            </div>
+            <input type="range" class="geo-slider" id="hiBase" min="500" max="8000" step="50" value="2800">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Outside Shell Film Coeff h<sub>o,base</sub></span>
+              <span class="control-val" id="dispHo">1400 W/m&sup2;&middot;K</span>
+            </div>
+            <input type="range" class="geo-slider" id="hoBase" min="400" max="6000" step="50" value="1400">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Total Fouling Resistance R<sub>f</sub></span>
+              <span class="control-val" id="dispRf">0.00035 m&sup2;&middot;K/W</span>
+            </div>
+            <input type="range" class="geo-slider" id="rf" min="0" max="0.0015" step="0.00005" value="0.00035">
+            <div class="fouling-markers">
+              <span data-rf="0">Clean (0)</span>
+              <span data-rf="0.0001">Water (1e-4)</span>
+              <span data-rf="0.00025">Lt. HC (2.5e-4)</span>
+              <span data-rf="0.0006">Crude (6e-4)</span>
+              <span data-rf="0.0012">Heavy (1.2e-3)</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Baffle Spacing Ratio (B / D<sub>s</sub>)</span>
+              <span class="control-val" id="dispBaffle">0.45</span>
+            </div>
+            <input type="range" class="geo-slider" id="baffleRatio" min="0.20" max="1.00" step="0.05" value="0.45">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Number of Tube Passes (N<sub>p</sub>)</span>
+              <span class="control-val" id="dispPasses">2 Passes</span>
+            </div>
+            <select id="tubePasses" class="form-select">
+              <option value="1">1 Tube Pass (1-1 Only)</option>
+              <option value="2" selected>2 Tube Passes</option>
+              <option value="4">4 Tube Passes</option>
+              <option value="6">6 Tube Passes</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: OUTPUTS & VISUALIZATIONS -->
+      <div>
+        <!-- Dynamic Engineering Status Banner -->
+        <div id="statusBanner" class="alert-banner alert-ok">
+          <span id="statusIcon">&#10003;</span>
+          <span id="statusText">Design Feasible: F<sub>T</sub> = 0.91 (&ge; 0.80 recommended threshold) and pressure drops are within typical TEMA bounds.</span>
+        </div>
+
+        <!-- 5 Key Performance Indicators -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-title">Heat Duty (Q)</div>
+            <div class="kpi-value" id="kpiDuty">2.57 MW</div>
+            <div class="kpi-sub">
+              <span id="kpiTcout">T<sub>c,out</sub> = 50.7 &deg;C</span>
+              <span class="badge-pill badge-green" id="kpiEps">&epsilon; = 48.1%</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-title">Overall U<sub>dirty</sub></div>
+            <div class="kpi-value" id="kpiUdirty">685 W/m&sup2;&middot;K</div>
+            <div class="kpi-sub">
+              <span id="kpiUclean">U<sub>clean</sub> = 905</span>
+              <span class="badge-pill badge-green" id="kpiCleanPct">CF = 75.7%</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-title">&Delta;T<sub>lm</sub> &amp; F<sub>T</sub> Factor</div>
+            <div class="kpi-value" id="kpiLmtd">80.4 &deg;C</div>
+            <div class="kpi-sub">
+              <span id="kpiDteff">&Delta;T<sub>eff</sub> = 73.2 &deg;C</span>
+              <span class="badge-pill badge-green" id="kpiFtBadge">F<sub>T</sub> = 0.910</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-title" id="kpiAreaTitle">Required Area A<sub>req</sub></div>
+            <div class="kpi-value" id="kpiArea">51.3 m&sup2;</div>
+            <div class="kpi-sub">
+              <span id="kpiAreaClean">A<sub>installed</sub> = 85.0 m&sup2;</span>
+              <span class="badge-pill badge-green" id="kpiOverdesign">+65.7% Margin</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-title">Hydraulic &Delta;P</div>
+            <div class="kpi-value" id="kpiDpTotal">34.2 kPa</div>
+            <div class="kpi-sub">
+              <span id="kpiDpSplit">&Delta;P<sub>tube</sub>: 14 | &Delta;P<sub>shell</sub>: 20</span>
+              <span class="badge-pill badge-green" id="kpiDpBadge">Nominal</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Canvas Visuals: Temperature Profile & Exchanger Schematic -->
+        <div class="visuals-grid">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Axial Temperature Profile T(x/L)</span>
+              <span style="font-size:0.75rem;color:var(--slate-500);" id="tempPinchLabel">Min Approach: 44.3 &deg;C</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="tempProfileCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Shell-and-Tube Flow &amp; Baffle Schematic</span>
+              <span style="font-size:0.75rem;color:var(--slate-500);" id="schematicLabel">TEMA E-Shell</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="schematicCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thermal Resistance Breakdown Bar -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Overall Thermal Resistance Breakdown (1 / U<sub>dirty</sub>)</span>
+            <span style="font-size:0.78rem;font-family:monospace;color:var(--slate-600);" id="totalResLabel">R<sub>total</sub> = 1.46e-3 m&sup2;&middot;K/W</span>
+          </div>
+          <div class="res-bar-container">
+            <div class="res-bar">
+              <div class="res-seg" id="segHo" style="width: 45%; background: #e11d48;">Shell 45%</div>
+              <div class="res-seg" id="segRf" style="width: 24%; background: #d97706;">Fouling 24%</div>
+              <div class="res-seg" id="segWall" style="width: 5%; background: #64748b;"></div>
+              <div class="res-seg" id="segHi" style="width: 26%; background: #0284c7;">Tube 26%</div>
+            </div>
+            <div class="res-legend">
+              <div class="res-legend-item"><span class="swatch" style="background:#e11d48;"></span> <span id="legHo">Shell Film (1/h<sub>o</sub>): 45%</span></div>
+              <div class="res-legend-item"><span class="swatch" style="background:#d97706;"></span> <span id="legRf">Fouling (R<sub>f</sub>): 24%</span></div>
+              <div class="res-legend-item"><span class="swatch" style="background:#64748b;"></span> <span id="legWall">Tube Wall (R<sub>w</sub>): 5%</span></div>
+              <div class="res-legend-item"><span class="swatch" style="background:#0284c7;"></span> <span id="legHi">Tube Film (1/h<sub>i</sub>): 26%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Engineering Equations Box -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Step-by-Step Design Calculations (Live Substituted Values)</span>
+          </div>
+          <div class="eq-grid">
+            <div class="eq-box">
+              <div class="eq-box-title">1. Energy Balance &amp; Heat Capacity Rates</div>
+              <div class="eq-formula" id="eqEnergy">
+                C<sub>h</sub> = m&#775;<sub>h</sub>C<sub>p,h</sub> = 39.60 kW/K | C<sub>c</sub> = m&#775;<sub>c</sub>C<sub>p,c</sub> = 100.32 kW/K<br>
+                Q = C<sub>h</sub>(T<sub>h,in</sub> &minus; T<sub>h,out</sub>) = C<sub>c</sub>(T<sub>c,out</sub> &minus; T<sub>c,in</sub>)
+              </div>
+              <div class="eq-result" id="eqEnergyRes">Q = 2,574.0 kW (2.57 MW)</div>
+            </div>
+
+            <div class="eq-box">
+              <div class="eq-box-title">2. Log-Mean Temperature Difference (&Delta;T<sub>lm</sub>)</div>
+              <div class="eq-formula" id="eqLmtd">
+                &Delta;T<sub>1</sub> = T<sub>h,in</sub> &minus; T<sub>c,out</sub> = 109.3 &deg;C | &Delta;T<sub>2</sub> = T<sub>h,out</sub> &minus; T<sub>c,in</sub> = 70.0 &deg;C<br>
+                &Delta;T<sub>lm,cf</sub> = (&Delta;T<sub>1</sub> &minus; &Delta;T<sub>2</sub>) / ln(&Delta;T<sub>1</sub> / &Delta;T<sub>2</sub>)
+              </div>
+              <div class="eq-result" id="eqLmtdRes">&Delta;T<sub>lm,cf</sub> = 88.2 &deg;C</div>
+            </div>
+
+            <div class="eq-box">
+              <div class="eq-box-title">3. Dimensionless P, R &amp; F<sub>T</sub> Correction</div>
+              <div class="eq-formula" id="eqFt">
+                P = (T<sub>t,out</sub> &minus; T<sub>t,in</sub>)/(T<sub>s,in</sub> &minus; T<sub>t,in</sub>) = 0.190<br>
+                R = (T<sub>s,in</sub> &minus; T<sub>s,out</sub>)/(T<sub>t,out</sub> &minus; T<sub>t,in</sub>) = 2.533
+              </div>
+              <div class="eq-result" id="eqFtRes">F<sub>T</sub> = 0.910 (1-2 Exchanger)</div>
+            </div>
+
+            <div class="eq-box">
+              <div class="eq-box-title">4. Sizing / Rating Design Equation</div>
+              <div class="eq-formula" id="eqDesign">
+                A<sub>req</sub> = Q / (U<sub>dirty</sub> &middot; F<sub>T</sub> &middot; &Delta;T<sub>lm,cf</sub>)<br>
+                NTU = U<sub>dirty</sub> &middot; A / C<sub>min</sub> = 0.89 | &epsilon; = 0.481
+              </div>
+              <div class="eq-result" id="eqDesignRes">A<sub>req</sub> = 51.3 m&sup2; (vs. 85.0 m&sup2; installed)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- TAB 2: LMTD VS. EPSILON-NTU & TRADE-OFF CURVES            -->
+  <!-- ========================================================= -->
+  <section id="tab-parametric" class="tab-panel">
+    <div class="charts-two-col">
+      <!-- Bowman-Mueller-Nagle FT Chart -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Bowman&ndash;Mueller&ndash;Nagle F<sub>T</sub> Correction Factor Chart (1-2 Shell-and-Tube)</span>
+          <span class="badge-pill badge-green" id="chartFtBadge">Current: P=0.19, R=2.53, F_T=0.91</span>
+        </div>
+        <div class="canvas-wrap tall">
+          <canvas id="ftChartCanvas"></canvas>
+        </div>
+        <div class="chart-note">
+          <strong>Design Rule of Thumb (Turton / Peters &amp; Timmerhaus):</strong> Avoid operating on the steep vertical drop-off where <strong>F<sub>T</sub> &lt; 0.75</strong> (red shaded region). Steep gradients mean minor uncertainties in stream temperatures or fouling cause drastic drops in effective driving force. To recover F<sub>T</sub>, add shells in series (e.g., switch to a 2-4 configuration).
+        </div>
+      </div>
+
+      <!-- Baffle Spacing & Velocity Trade-Off Chart -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Baffle Spacing (B/D<sub>s</sub>) Thermal-Hydraulic Trade-Off</span>
+          <span class="badge-pill badge-amber" id="chartBaffleBadge">Current B/D_s = 0.45</span>
+        </div>
+        <div class="canvas-wrap tall">
+          <canvas id="baffleChartCanvas"></canvas>
+        </div>
+        <div class="chart-note">
+          <strong>Engineering Trade-Off:</strong> Tighter baffle spacing (smaller <em>B/D<sub>s</sub></em>) increases cross-flow velocity across the tube bundle, raising shell-side film coefficient <em>h<sub>o</sub></em> (&prop; v<sup>0.6</sup>) and shrinking required capital area <em>A<sub>req</sub></em>. However, shell-side pressure drop scales steeply (&Delta;P<sub>shell</sub> &prop; v<sup>1.8</sup> / B), increasing pump operating costs. Typical TEMA optimum lies between <strong>B/D<sub>s</sub> = 0.35 &ndash; 0.60</strong>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- TAB 3: CONCEPT CHECK & SIZING CHALLENGE                   -->
+  <!-- ========================================================= -->
+  <section id="tab-challenges" class="tab-panel">
+    <div class="challenge-layout">
+      <!-- Challenge Selector List -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">C&amp;PE 611 Design Scenarios</span>
+        </div>
+        <div id="challengeList"></div>
+      </div>
+
+      <!-- Active Challenge Workspace -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" id="activeChallengeTitle">Challenge 1: Eliminate Temperature Cross Penalty</span>
+          <span class="badge-pill badge-amber" id="activeChallengeStatus">In Progress</span>
+        </div>
+
+        <p id="activeChallengePrompt" style="font-size:0.88rem; color:var(--navy-700); margin-bottom:0.85rem;"></p>
+
+        <div style="background:var(--slate-50); border:1px solid var(--slate-200); border-radius:8px; padding:0.85rem;">
+          <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--slate-600); margin-bottom:0.4rem;">
+            Live Design Specifications (Evaluated against Sandbox State)
+          </div>
+          <ul class="spec-checklist" id="specChecklist"></ul>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:1rem;">
+          <button class="btn-primary" id="btnLoadChallengeCase">Load Initial Problem State into Sandbox</button>
+          <button class="btn-secondary" id="btnGoToSandbox">Jump to Sandbox Controls &rarr;</button>
+          <button class="btn-secondary" id="btnToggleHint">Show Engineering Hint</button>
+        </div>
+
+        <div class="hint-box" id="challengeHintBox"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toastMsg">Scenario link copied to clipboard!</div>
+
+<script>
+(function() {
+  "use strict";
+
+  // =========================================================================
+  // DEFAULT & APPLICATION STATE
+  // =========================================================================
+  const DEFAULT_STATE = {
+    activeTab: "sandbox",    // "sandbox" | "parametric" | "challenges"
+    mode: "sizing",          // "sizing" | "rating"
+    config: "1-2",           // "counter" | "cocurrent" | "1-2" | "2-4"
+    areaAvail: 85.0,         // m^2 (A_installed)
+    mh: 18.0,                // kg/s
+    cph: 2.20,               // kJ/kg-K
+    thin: 160.0,             // °C
+    thout: 95.0,             // °C (target outlet in sizing mode)
+    mc: 24.0,                // kg/s
+    cpc: 4.18,               // kJ/kg-K
+    tcin: 25.0,              // °C
+    hiBase: 2800,            // W/m^2-K
+    hoBase: 1400,            // W/m^2-K
+    rf: 0.00035,             // m^2-K/W
+    baffleRatio: 0.45,       // B/Ds (0.20 to 1.00)
+    tubePasses: 2            // 1, 2, 4, 6
+  };
+
+  const state = Object.assign({}, DEFAULT_STATE, {
+    activeChallengeIdx: 0,
+    solvedChallenges: new Set()
+  });
+
+  // Presets matching common C&PE 611 unit operations cases
+  const PRESETS = {
+    crude: {
+      mode: "sizing", config: "1-2", areaAvail: 85,
+      mh: 18.0, cph: 2.20, thin: 160, thout: 95,
+      mc: 24.0, cpc: 4.18, tcin: 25,
+      hiBase: 2800, hoBase: 1400, rf: 0.00035, baffleRatio: 0.45, tubePasses: 2
+    },
+    condenser: {
+      mode: "sizing", config: "1-2", areaAvail: 65,
+      mh: 45.0, cph: 4.50, thin: 135, thout: 133,
+      mc: 30.0, cpc: 4.18, tcin: 20,
+      hiBase: 4200, hoBase: 5500, rf: 0.00015, baffleRatio: 0.65, tubePasses: 2
+    },
+    tempcross: {
+      mode: "sizing", config: "1-2", areaAvail: 140,
+      mh: 14.0, cph: 2.40, thin: 180, thout: 80,
+      mc: 10.0, cpc: 4.18, tcin: 30,
+      hiBase: 3000, hoBase: 1600, rf: 0.00020, baffleRatio: 0.45, tubePasses: 2
+    },
+    fouling: {
+      mode: "sizing", config: "1-2", areaAvail: 130,
+      mh: 22.0, cph: 2.10, thin: 210, thout: 120,
+      mc: 28.0, cpc: 4.18, tcin: 32,
+      hiBase: 3200, hoBase: 1250, rf: 0.00110, baffleRatio: 0.40, tubePasses: 4
+    }
+  };
+
+  // Design Challenges for Tab 3
+  const CHALLENGES = [
+    {
+      title: "1. Fix a Severe Temperature Cross (F_T < 0.75)",
+      shortDesc: "A 1-2 exchanger suffers from a steep F_T penalty. Restore F_T >= 0.85 without changing process temperatures.",
+      prompt: "You are sizing a hydrocarbon cooler where the hot stream cools from 180°C to 80°C while cooling water enters at 30°C. In a single 1-2 shell-and-tube unit, the temperature cross causes F_T to plummet below 0.75. Adjust the shell-and-tube configuration (or passes) in the Sandbox so F_T >= 0.85 while maintaining A_req <= 130 m².",
+      hint: "In a 1-2 exchanger, T_h,out (80°C) is well below T_c,out (~110°C), creating a severe temperature cross. Switch the TEMA Flow Configuration to a 2-4 Shell-and-Tube exchanger (2 shells in series) to split the thermal duty per shell and bring F_T back above 0.90!",
+      initialState: {
+        mode: "sizing", config: "1-2", areaAvail: 135,
+        mh: 14.0, cph: 2.40, thin: 180, thout: 80,
+        mc: 10.0, cpc: 4.18, tcin: 30,
+        hiBase: 3000, hoBase: 1600, rf: 0.00020, baffleRatio: 0.45, tubePasses: 2
+      },
+      check: (res, st) => [
+        { label: "Process temperatures kept at T_h,in=180°C, T_h,out=80°C, T_c,in=30°C", pass: st.thin === 180 && st.thout === 80 && st.tcin === 30 },
+        { label: "F_T Correction Factor >= 0.85 (Current: " + res.ft.toFixed(3) + ")", pass: res.ft >= 0.85 },
+        { label: "Required Area A_req <= 130 m² (Current: " + res.areaReq.toFixed(1) + " m²)", pass: res.areaReq <= 130 }
+      ]
+    },
+    {
+      title: "2. Shell-Side Pressure Drop vs. Area Trade-Off",
+      shortDesc: "Tight baffles caused ΔP_shell > 75 kPa. Re-optimize baffle spacing while fitting inside an 80 m² shell.",
+      prompt: "An existing 80 m² shell-and-tube exchanger was specified with very tight baffles (B/D_s = 0.20), resulting in excessive shell-side pressure drop (> 75 kPa). Tune the Baffle Spacing Ratio (B/D_s) and tube passes so that ΔP_shell <= 35 kPa, ΔP_tube <= 35 kPa, and Required Area A_req <= 80 m².",
+      hint: "Increase Baffle Spacing Ratio (B/D_s) from 0.20 toward 0.45–0.55 to drop ΔP_shell below 35 kPa. If h_o decreases slightly and pushes A_req above 80 m², increase Tube Passes to 4 to boost tube-side velocity and h_i!",
+      initialState: {
+        mode: "sizing", config: "1-2", areaAvail: 80,
+        mh: 20.0, cph: 2.30, thin: 155, thout: 90,
+        mc: 25.0, cpc: 4.18, tcin: 25,
+        hiBase: 2400, hoBase: 1500, rf: 0.00025, baffleRatio: 0.20, tubePasses: 2
+      },
+      check: (res, st) => [
+        { label: "Shell-side Pressure Drop ΔP_shell <= 35 kPa (Current: " + res.dpShell.toFixed(1) + " kPa)", pass: res.dpShell <= 35 },
+        { label: "Tube-side Pressure Drop ΔP_tube <= 35 kPa (Current: " + res.dpTube.toFixed(1) + " kPa)", pass: res.dpTube <= 35 },
+        { label: "Required Area A_req <= 80.0 m² (Current: " + res.areaReq.toFixed(1) + " m²)", pass: res.areaReq <= 80.0 }
+      ]
+    },
+    {
+      title: "3. Heavy Crude Fouling & Overdesign Margin",
+      shortDesc: "Crude oil fouling (R_f = 0.0008) drops Cleanliness Factor. Size an exchanger with >= 20% area margin.",
+      prompt: "In heavy crude service, fouling resistance reaches R_f = 0.00080 m²·K/W. Configure the exchanger in Sizing Mode with R_f = 0.00080 m²·K/W, ensure F_T >= 0.80, and select an Available Installed Area (A_installed) that provides at least +20% overdesign margin above A_req (while keeping total ΔP <= 65 kPa).",
+      hint: "Set Total Fouling Resistance R_f to 0.00080 m²·K/W. Use 4 tube passes and B/D_s around 0.40–0.45 to keep U_dirty high without violating pressure drop, then slide Installed Area A_installed above 1.20 × A_req.",
+      initialState: {
+        mode: "sizing", config: "1-2", areaAvail: 90,
+        mh: 22.0, cph: 2.15, thin: 190, thout: 115,
+        mc: 28.0, cpc: 4.18, tcin: 30,
+        hiBase: 2600, hoBase: 1300, rf: 0.00080, baffleRatio: 0.50, tubePasses: 2
+      },
+      check: (res, st) => [
+        { label: "Fouling Resistance R_f >= 0.00080 m²·K/W (Current: " + st.rf.toFixed(5) + ")", pass: st.rf >= 0.00079 },
+        { label: "F_T >= 0.80 (Current: " + res.ft.toFixed(3) + ")", pass: res.ft >= 0.80 },
+        { label: "Total ΔP <= 65 kPa (Current: " + res.dpTotal.toFixed(1) + " kPa)", pass: res.dpTotal <= 65 },
+        { label: "Overdesign Margin >= +20% (Current: " + res.overdesign.toFixed(1) + "%)", pass: res.overdesign >= 20.0 }
+      ]
+    },
+    {
+      title: "4. Rating Mode: Cool Hot Oil Below 85°C",
+      shortDesc: "Switch to Rating Mode (fixed A = 75 m²) and achieve T_h,out <= 85°C using cooling water.",
+      prompt: "You have a surplus 1-2 heat exchanger with fixed area A = 75 m² (Rating Mode). Hot oil enters at 150°C (m_h = 15 kg/s, Cp_h = 2.10 kJ/kg·K) and cooling water enters at 25°C (Cp_c = 4.18 kJ/kg·K). Adjust cooling water flow rate m_c and baffle/pass geometry so that the hot oil exits at T_h,out <= 85.0°C while keeping total ΔP <= 70 kPa.",
+      hint: "Make sure you are in Rating Mode with A_installed = 75 m². Increase cooling water mass flow m_c (e.g., 22–30 kg/s) to raise C_c and lower T_c,out, and set 4 tube passes with B/D_s ~ 0.40 to boost U_dirty.",
+      initialState: {
+        mode: "rating", config: "1-2", areaAvail: 75,
+        mh: 15.0, cph: 2.10, thin: 150, thout: 95,
+        mc: 12.0, cpc: 4.18, tcin: 25,
+        hiBase: 2500, hoBase: 1200, rf: 0.00025, baffleRatio: 0.55, tubePasses: 2
+      },
+      check: (res, st) => [
+        { label: "Rating Mode Active with Area = 75 m²", pass: st.mode === "rating" && Math.abs(st.areaAvail - 75) < 0.5 },
+        { label: "Hot Outlet Temp T_h,out <= 85.0°C (Current: " + res.thout.toFixed(1) + "°C)", pass: res.thout <= 85.0 },
+        { label: "Total ΔP <= 70 kPa (Current: " + res.dpTotal.toFixed(1) + " kPa)", pass: res.dpTotal <= 70.0 }
+      ]
+    },
+    {
+      title: "5. Co-Current vs. Counter-Current Feasibility",
+      shortDesc: "Demonstrate why co-current flow cannot achieve T_h,out < T_c,out, then switch to Counter-Current.",
+      prompt: "In Co-Current (parallel) flow, both streams approach a common equilibrium temperature and can never cross. Starting from the loaded Co-Current case (T_h,in = 160°C, T_c,in = 30°C), switch to Counter-Current (1-1 Ideal) flow and achieve a hot outlet temperature T_h,out <= 65°C with A_req <= 110 m².",
+      hint: "In Co-Current mode, T_h,out is thermodynamically bounded above T_c,out (~83°C). Switch TEMA Flow Configuration to Counter-Current (1-1 Ideal), set Target T_h,out <= 65°C, and tune B/D_s or h_i/h_o if needed so A_req <= 110 m².",
+      initialState: {
+        mode: "sizing", config: "cocurrent", areaAvail: 110,
+        mh: 14.0, cph: 2.20, thin: 160, thout: 90,
+        mc: 16.0, cpc: 4.18, tcin: 30,
+        hiBase: 3200, hoBase: 1600, rf: 0.00020, baffleRatio: 0.45, tubePasses: 1
+      },
+      check: (res, st) => [
+        { label: "Counter-Current (1-1 Ideal) selected", pass: st.config === "counter" },
+        { label: "Hot Outlet Temp T_h,out <= 65.0°C (Current: " + res.thout.toFixed(1) + "°C)", pass: res.thout <= 65.0 },
+        { label: "Temperature Cross Achieved (T_h,out < T_c,out)", pass: res.thout < res.tcout },
+        { label: "Required Area A_req <= 110 m² (Current: " + res.areaReq.toFixed(1) + " m²)", pass: res.areaReq <= 110.0 }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // SHARING (URL HASH #cfg=...) & STANDALONE HTML EXPORT
+  // =========================================================================
+  function showToast(msg) {
+    const toast = document.getElementById("toastMsg");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 3000);
+  }
+
+  function encodeStateToHash() {
+    const payload = {
+      tab: state.activeTab,
+      m: state.mode,
+      cfg: state.config,
+      aa: state.areaAvail,
+      mh: state.mh,
+      cph: state.cph,
+      thi: state.thin,
+      tho: state.thout,
+      mc: state.mc,
+      cpc: state.cpc,
+      tci: state.tcin,
+      hi: state.hiBase,
+      ho: state.hoBase,
+      rf: state.rf,
+      br: state.baffleRatio,
+      np: state.tubePasses,
+      sc: Array.from(state.solvedChallenges)
+    };
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    return "#cfg=" + encoded;
+  }
+
+  function loadStateFromHash() {
+    const hash = window.location.hash;
+    if (!hash || !hash.startsWith("#cfg=")) return false;
+    try {
+      const b64 = hash.slice(5);
+      const raw = decodeURIComponent(escape(atob(b64)));
+      const p = JSON.parse(raw);
+
+      if (p.tab && ["sandbox", "parametric", "challenges"].includes(p.tab)) state.activeTab = p.tab;
+      if (p.m === "sizing" || p.m === "rating") state.mode = p.m;
+      if (["counter", "cocurrent", "1-2", "2-4"].includes(p.cfg)) state.config = p.cfg;
+      if (typeof p.aa === "number") state.areaAvail = p.aa;
+      if (typeof p.mh === "number") state.mh = p.mh;
+      if (typeof p.cph === "number") state.cph = p.cph;
+      if (typeof p.thi === "number") state.thin = p.thi;
+      if (typeof p.tho === "number") state.thout = p.tho;
+      if (typeof p.mc === "number") state.mc = p.mc;
+      if (typeof p.cpc === "number") state.cpc = p.cpc;
+      if (typeof p.tci === "number") state.tcin = p.tci;
+      if (typeof p.hi === "number") state.hiBase = p.hi;
+      if (typeof p.ho === "number") state.hoBase = p.ho;
+      if (typeof p.rf === "number") state.rf = p.rf;
+      if (typeof p.br === "number") state.baffleRatio = p.br;
+      if (typeof p.np === "number") state.tubePasses = p.np;
+      if (Array.isArray(p.sc)) state.solvedChallenges = new Set(p.sc);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyShareableLink() {
+    const hash = encodeStateToHash();
+    try {
+      window.history.replaceState(null, "", hash);
+    } catch (e) {
+      // Sandboxed iframe history fallback
+    }
+    const baseUrl = window.location.href.split("#")[0];
+    const shareUrl = baseUrl + hash;
+
+    const ta = document.createElement("textarea");
+    ta.value = shareUrl;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast("Scenario link (#cfg=...) copied to clipboard!");
+    } catch (err) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).catch(() => {});
+      }
+      showToast("Scenario hash updated in URL!");
+    }
+    document.body.removeChild(ta);
+  }
+
+  function downloadStandaloneHtml() {
+    const hash = encodeStateToHash();
+    let htmlStr = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    const embedBoot = `\n<script>\n(function(){\n  if(!window.location.hash || !window.location.hash.startsWith("#cfg=")){\n    try{ window.location.hash = "${hash}"; }catch(e){}\n  }\n})();\n<\/script>\n</body>`;
+    htmlStr = htmlStr.replace("</body>", embedBoot);
+
+    const blob = new Blob([htmlStr], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "heat_exchanger_simulator_shareable.html";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast("Downloaded standalone heat_exchanger_simulator_shareable.html!");
+  }
+
+  // =========================================================================
+  // THERMODYNAMIC & HEAT EXCHANGER ENGINEERING ENGINE
+  // =========================================================================
+  function calcFt_1_2(P, R) {
+    if (P <= 1e-6 || R <= 1e-6) return 1.0;
+
+    const sqrtTerm = Math.sqrt(R * R + 1);
+    const Pmax = 2 / (R + 1 + sqrtTerm);
+    if (P >= Pmax * 0.999) {
+      return 0.05;
+    }
+
+    if (Math.abs(R - 1.0) < 1e-4) {
+      const num = P * Math.SQRT2;
+      const denomArg = (2 - P * (2 - Math.SQRT2)) / (2 - P * (2 + Math.SQRT2));
+      if (denomArg <= 1.000001) return 0.05;
+      const ft = (num / (1 - P)) / Math.log(denomArg);
+      return Math.max(0.05, Math.min(1.0, ft));
+    }
+
+    const num = sqrtTerm * Math.log((1 - P) / (1 - P * R));
+    const argTop = 2 - P * (R + 1 - sqrtTerm);
+    const argBot = 2 - P * (R + 1 + sqrtTerm);
+    if (argBot <= 1e-7 || argTop / argBot <= 1.000001) {
+      return 0.05;
+    }
+    const denom = (R - 1) * Math.log(argTop / argBot);
+    const ft = num / denom;
+    return isFinite(ft) ? Math.max(0.05, Math.min(1.0, ft)) : 0.05;
+  }
+
+  function calcFt_MultiShell(P, R, nShells) {
+    if (nShells <= 1) return calcFt_1_2(P, R);
+    if (P <= 1e-6 || R <= 1e-6) return 1.0;
+
+    let P1;
+    if (Math.abs(R - 1.0) < 1e-4) {
+      P1 = P / (nShells - P * (nShells - 1));
+    } else {
+      const term = (1 - P * R) / (1 - P);
+      if (term <= 0) return 0.05;
+      const powTerm = Math.pow(term, 1 / nShells);
+      P1 = (powTerm - 1) / (powTerm - R);
+    }
+    if (P1 <= 0 || P1 >= 1) return 0.05;
+    return calcFt_1_2(P1, R);
+  }
+
+  function calcEffectiveness(NTU, Cr, config) {
+    if (NTU <= 0) return 0;
+    if (Cr <= 1e-6) {
+      return 1 - Math.exp(-NTU);
+    }
+
+    if (config === "counter") {
+      if (Math.abs(Cr - 1.0) < 1e-4) {
+        return NTU / (1 + NTU);
+      }
+      const expTerm = Math.exp(-NTU * (1 - Cr));
+      return (1 - expTerm) / (1 - Cr * expTerm);
+    }
+
+    if (config === "cocurrent") {
+      return (1 - Math.exp(-NTU * (1 + Cr))) / (1 + Cr);
+    }
+
+    const sq = Math.sqrt(1 + Cr * Cr);
+    const expTerm = Math.exp(-NTU * sq);
+    const eps1 = 2 / (1 + Cr + sq * ((1 + expTerm) / (1 - expTerm)));
+
+    if (config === "1-2") {
+      return eps1;
+    }
+
+    const ntuHalf = NTU / 2;
+    const expHalf = Math.exp(-ntuHalf * sq);
+    const epsSingle = 2 / (1 + Cr + sq * ((1 + expHalf) / (1 - expHalf)));
+    if (Math.abs(Cr - 1.0) < 1e-4) {
+      return (2 * epsSingle) / (1 + epsSingle);
+    }
+    const ratio = (1 - epsSingle * Cr) / (1 - epsSingle);
+    return (ratio * ratio - 1) / (ratio * ratio - Cr);
+  }
+
+  function solveExchanger(st) {
+    const Ch = st.mh * st.cph;
+    const Cc = st.mc * st.cpc;
+    const Cmin = Math.min(Ch, Cc);
+    const Cmax = Math.max(Ch, Cc);
+    const Cr = Cmin / Cmax;
+
+    const passFactor = Math.pow(st.tubePasses / 2, 0.8);
+    const hi = st.hiBase * passFactor;
+
+    const baffleFactor = Math.pow(0.5 / st.baffleRatio, 0.6);
+    const ho = st.hoBase * baffleFactor;
+
+    const rWall = 0.00006;
+    const rShell = 1 / ho;
+    const rTube = 1 / hi;
+    const rFouling = st.rf;
+
+    const rCleanTotal = rShell + rWall + rTube;
+    const rDirtyTotal = rCleanTotal + rFouling;
+
+    const Uclean = 1 / rCleanTotal;
+    const Udirty = 1 / rDirtyTotal;
+    const cleanlinessFactor = (Udirty / Uclean) * 100;
+
+    let thout, tcout, Q_kW, ntu, eps;
+    let clampedWarning = null;
+
+    if (st.mode === "sizing") {
+      const tEq = (Ch * st.thin + Cc * st.tcin) / (Ch + Cc);
+      let minAllowedThout = st.tcin + 1.0;
+      if (st.config === "cocurrent") {
+        minAllowedThout = tEq + 1.0;
+      }
+
+      thout = st.thout;
+      if (thout >= st.thin - 0.5) {
+        thout = st.thin - 0.5;
+      }
+      if (thout < minAllowedThout) {
+        thout = minAllowedThout;
+        clampedWarning = st.config === "cocurrent"
+          ? `Co-Current Limit: T_h,out cannot drop below equilibrium temperature (${tEq.toFixed(1)}°C).`
+          : `Second Law Limit: T_h,out must exceed cold inlet T_c,in (${st.tcin.toFixed(1)}°C).`;
+      }
+
+      Q_kW = Ch * (st.thin - thout);
+      tcout = st.tcin + Q_kW / Cc;
+      const Qmax_kW = Cmin * (st.thin - st.tcin);
+      eps = Qmax_kW > 0 ? Q_kW / Qmax_kW : 0;
+    } else {
+      ntu = (Udirty * st.areaAvail) / (Cmin * 1000);
+      eps = calcEffectiveness(ntu, Cr, st.config);
+      const Qmax_kW = Cmin * (st.thin - st.tcin);
+      Q_kW = eps * Qmax_kW;
+      thout = st.thin - Q_kW / Ch;
+      tcout = st.tcin + Q_kW / Cc;
+    }
+
+    let dT1, dT2;
+    if (st.config === "cocurrent") {
+      dT1 = st.thin - st.tcin;
+      dT2 = thout - tcout;
+    } else {
+      dT1 = st.thin - tcout;
+      dT2 = thout - st.tcin;
+    }
+
+    const safeDt1 = Math.max(0.1, dT1);
+    const safeDt2 = Math.max(0.1, dT2);
+    let lmtd;
+    if (Math.abs(safeDt1 - safeDt2) < 0.05) {
+      lmtd = (safeDt1 + safeDt2) / 2;
+    } else {
+      lmtd = (safeDt1 - safeDt2) / Math.log(safeDt1 / safeDt2);
+    }
+
+    const P = (tcout - st.tcin) / Math.max(0.1, st.thin - st.tcin);
+    const R = (st.thin - thout) / Math.max(0.1, tcout - st.tcin);
+
+    let ft = 1.0;
+    if (st.config === "1-2") {
+      ft = calcFt_1_2(P, R);
+    } else if (st.config === "2-4") {
+      ft = calcFt_MultiShell(P, R, 2);
+    }
+
+    const dTeff = ft * lmtd;
+
+    let areaReq, areaClean;
+    if (st.mode === "sizing") {
+      areaReq = (Q_kW * 1000) / Math.max(1, Udirty * dTeff);
+      areaClean = (Q_kW * 1000) / Math.max(1, Uclean * dTeff);
+      ntu = (Udirty * areaReq) / (Cmin * 1000);
+    } else {
+      areaReq = st.areaAvail;
+      areaClean = st.areaAvail * (Udirty / Uclean);
+    }
+
+    const overdesign = ((st.areaAvail - areaReq) / Math.max(0.1, areaReq)) * 100;
+
+    const dpTube = 4.5 * Math.pow(st.mc / 20, 1.8) * Math.pow(st.tubePasses / 2, 2.75);
+    const dpShell = 6.2 * Math.pow(st.mh / 18, 1.8) * Math.pow(0.5 / st.baffleRatio, 2.55);
+    const dpTotal = dpTube + dpShell;
+
+    const hasTempCross = (st.config !== "cocurrent") && (thout < tcout);
+    const minApproach = Math.min(safeDt1, safeDt2);
+
+    return {
+      Ch, Cc, Cmin, Cmax, Cr,
+      hi, ho, rShell, rTube, rWall, rFouling, rDirtyTotal,
+      Uclean, Udirty, cleanlinessFactor,
+      thout, tcout, Q_kW, ntu, eps,
+      dT1: safeDt1, dT2: safeDt2, lmtd, P, R, ft, dTeff,
+      areaReq, areaClean, overdesign,
+      dpTube, dpShell, dpTotal,
+      hasTempCross, minApproach, clampedWarning
+    };
+  }
+
+  // =========================================================================
+  // CANVAS RENDERERS
+  // =========================================================================
+  function setupCanvas(canvas) {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(200, Math.floor(rect.width));
+    const h = Math.max(180, Math.floor(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function drawTempProfile(res, st) {
+    const canvas = document.getElementById("tempProfileCanvas");
+    const { ctx, w, h } = setupCanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = { top: 26, right: 24, bottom: 36, left: 48 };
+    const pw = w - pad.left - pad.right;
+    const ph = h - pad.top - pad.bottom;
+
+    const tMax = Math.ceil(Math.max(st.thin, res.tcout) / 20) * 20 + 10;
+    const tMin = Math.max(0, Math.floor(Math.min(st.tcin, res.thout) / 20) * 20 - 10);
+    const tSpan = Math.max(20, tMax - tMin);
+
+    const xToPx = (frac) => pad.left + frac * pw;
+    const tToPx = (temp) => pad.top + ph - ((temp - tMin) / tSpan) * ph;
+
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    ctx.font = "11px sans-serif";
+    ctx.fillStyle = "#64748b";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+
+    for (let i = 0; i <= 5; i++) {
+      const tVal = tMin + (i / 5) * tSpan;
+      const y = tToPx(tVal);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(pad.left + pw, y);
+      ctx.stroke();
+      ctx.fillText(Math.round(tVal) + "°C", pad.left - 6, y);
+    }
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (let i = 0; i <= 4; i++) {
+      const frac = i / 4;
+      const x = xToPx(frac);
+      ctx.beginPath();
+      ctx.moveTo(x, pad.top);
+      ctx.lineTo(x, pad.top + ph);
+      ctx.stroke();
+      ctx.fillText(frac.toFixed(2), x, pad.top + ph + 6);
+    }
+
+    ctx.fillStyle = "#334155";
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText("Normalized Exchanger Length (x / L)", pad.left + pw / 2, h - 13);
+
+    const N = 60;
+    const hotPts = [];
+    const coldPts = [];
+
+    for (let i = 0; i <= N; i++) {
+      const f = i / N;
+      let th, tc;
+      if (st.config === "cocurrent") {
+        const decay = res.ntu > 0.01 ? (1 - Math.exp(-res.ntu * (1 + res.Cr) * f)) / (1 - Math.exp(-res.ntu * (1 + res.Cr))) : f;
+        th = st.thin - (st.thin - res.thout) * decay;
+        tc = st.tcin + (res.tcout - st.tcin) * decay;
+      } else {
+        const beta = res.dT1 - res.dT2;
+        let curveFrac;
+        if (Math.abs(beta) < 0.5 || res.dT1 <= 0.1 || res.dT2 <= 0.1) {
+          curveFrac = f;
+        } else {
+          const ratio = res.dT2 / res.dT1;
+          curveFrac = (1 - Math.pow(ratio, f)) / (1 - ratio);
+        }
+        th = st.thin - (st.thin - res.thout) * curveFrac;
+        tc = res.tcout - (res.tcout - st.tcin) * curveFrac;
+      }
+      hotPts.push({ x: xToPx(f), y: tToPx(th), t: th });
+      coldPts.push({ x: xToPx(f), y: tToPx(tc), t: tc });
+    }
+
+    ctx.beginPath();
+    hotPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    for (let i = coldPts.length - 1; i >= 0; i--) {
+      ctx.lineTo(coldPts[i].x, coldPts[i].y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = res.hasTempCross && st.config === "1-2"
+      ? "rgba(217, 119, 6, 0.14)"
+      : "rgba(2, 132, 199, 0.08)";
+    ctx.fill();
+
+    if (res.hasTempCross) {
+      const yCross = tToPx(res.thout);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, yCross);
+      ctx.lineTo(pad.left + pw, yCross);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#b45309";
+      ctx.font = "bold 10px sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("Temp Cross (T_h,out < T_c,out)", pad.left + pw - 6, yCross - 7);
+    }
+
+    ctx.strokeStyle = "#e11d48";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    hotPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.stroke();
+
+    ctx.strokeStyle = "#0284c7";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    coldPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.stroke();
+
+    const drawDot = (pt, color, label, align, dy) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = align;
+      ctx.fillStyle = color;
+      ctx.fillText(label, pt.x + (align === "left" ? 6 : -6), pt.y + dy);
+    };
+
+    drawDot(hotPts[0], "#e11d48", `${st.thin.toFixed(0)}°`, "left", -8);
+    drawDot(hotPts[N], "#e11d48", `${res.thout.toFixed(1)}°`, "right", -8);
+    drawDot(coldPts[0], "#0284c7", `${coldPts[0].t.toFixed(1)}°`, "left", 12);
+    drawDot(coldPts[N], "#0284c7", `${coldPts[N].t.toFixed(1)}°`, "right", 12);
+  }
+
+  function drawSchematic(res, st) {
+    const canvas = document.getElementById("schematicCanvas");
+    const { ctx, w, h } = setupCanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const nShells = st.config === "2-4" ? 2 : 1;
+    const shellW = w - 130;
+    const totalShellH = h - 84;
+    const shellGap = nShells === 2 ? 16 : 0;
+    const singleShellH = (totalShellH - shellGap * (nShells - 1)) / nShells;
+    const startX = 65;
+    const startY = 42;
+
+    const numBaffles = Math.max(2, Math.min(11, Math.round(3.6 / st.baffleRatio)));
+
+    for (let s = 0; s < nShells; s++) {
+      const sy = startY + s * (singleShellH + shellGap);
+
+      ctx.fillStyle = "#fff1f2";
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(startX, sy, shellW, singleShellH, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(startX + 14, sy + 2, 5, singleShellH - 4);
+      ctx.fillRect(startX + shellW - 19, sy + 2, 5, singleShellH - 4);
+
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2.2;
+      const usableW = shellW - 44;
+      for (let b = 1; b <= numBaffles; b++) {
+        const bx = startX + 22 + (b / (numBaffles + 1)) * usableW;
+        const cutH = singleShellH * 0.72;
+        ctx.beginPath();
+        if (b % 2 === 1) {
+          ctx.moveTo(bx, sy + 2);
+          ctx.lineTo(bx, sy + cutH);
+        } else {
+          ctx.moveTo(bx, sy + singleShellH - 2);
+          ctx.lineTo(bx, sy + singleShellH - cutH);
+        }
+        ctx.stroke();
+      }
+
+      const passesInShell = st.config === "counter" || st.config === "cocurrent"
+        ? 1
+        : Math.max(2, st.tubePasses / nShells);
+
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 2.5;
+      const tubeMargin = 14;
+      const tubeAreaH = singleShellH - 2 * tubeMargin;
+
+      for (let p = 0; p < passesInShell; p++) {
+        const ty = sy + tubeMargin + ((p + 0.5) / passesInShell) * tubeAreaH;
+        ctx.beginPath();
+        ctx.moveTo(startX + 14, ty);
+        ctx.lineTo(startX + shellW - 14, ty);
+        ctx.stroke();
+
+        if (p % 2 === 0 && p + 1 < passesInShell) {
+          const tyNext = sy + tubeMargin + ((p + 1.5) / passesInShell) * tubeAreaH;
+          const midY = (ty + tyNext) / 2;
+          const rad = (tyNext - ty) / 2;
+          ctx.beginPath();
+          ctx.arc(startX + shellW - 14, midY, rad, -Math.PI / 2, Math.PI / 2);
+          ctx.stroke();
+        }
+        if (p % 2 === 1 && p + 1 < passesInShell) {
+          const tyNext = sy + tubeMargin + ((p + 1.5) / passesInShell) * tubeAreaH;
+          const midY = (ty + tyNext) / 2;
+          const rad = (tyNext - ty) / 2;
+          ctx.beginPath();
+          ctx.arc(startX + 14, midY, rad, Math.PI / 2, (3 * Math.PI) / 2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillStyle = "#e11d48";
+    ctx.fillRect(startX + 26, startY - 18, 12, 18);
+    ctx.textAlign = "left";
+    ctx.fillText(`Hot In: ${st.thin.toFixed(0)}°C`, startX + 2, startY - 24);
+
+    const lastSy = startY + (nShells - 1) * (singleShellH + shellGap);
+    ctx.fillRect(startX + shellW - 38, lastSy + singleShellH, 12, 18);
+    ctx.textAlign = "right";
+    ctx.fillText(`Hot Out: ${res.thout.toFixed(1)}°C`, startX + shellW - 4, lastSy + singleShellH + 31);
+
+    ctx.fillStyle = "#0284c7";
+    if (st.config === "cocurrent") {
+      ctx.fillRect(startX - 18, startY + singleShellH / 2 - 6, 18, 12);
+      ctx.textAlign = "right";
+      ctx.fillText(`Cold In ${st.tcin.toFixed(0)}°C`, startX - 22, startY + singleShellH / 2);
+
+      ctx.fillRect(startX + shellW, startY + singleShellH / 2 - 6, 18, 12);
+      ctx.textAlign = "left";
+      ctx.fillText(`Cold Out ${res.tcout.toFixed(1)}°C`, startX + shellW + 22, startY + singleShellH / 2);
+    } else if (st.config === "counter") {
+      ctx.fillRect(startX + shellW, startY + singleShellH / 2 - 6, 18, 12);
+      ctx.textAlign = "left";
+      ctx.fillText(`Cold In ${st.tcin.toFixed(0)}°C`, startX + shellW + 22, startY + singleShellH / 2);
+
+      ctx.fillRect(startX - 18, startY + singleShellH / 2 - 6, 18, 12);
+      ctx.textAlign = "right";
+      ctx.fillText(`Cold Out ${res.tcout.toFixed(1)}°C`, startX - 22, startY + singleShellH / 2);
+    } else {
+      ctx.fillRect(startX - 18, lastSy + singleShellH * 0.72 - 6, 18, 12);
+      ctx.textAlign = "right";
+      ctx.fillText(`Cold In ${st.tcin.toFixed(0)}°C`, startX - 22, lastSy + singleShellH * 0.72);
+
+      ctx.fillRect(startX - 18, startY + singleShellH * 0.28 - 6, 18, 12);
+      ctx.fillText(`Cold Out ${res.tcout.toFixed(1)}°C`, startX - 22, startY + singleShellH * 0.28);
+    }
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "11px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(`Baffles: ${numBaffles} (B/D_s = ${st.baffleRatio.toFixed(2)}) | Tube Passes: ${st.tubePasses}`, startX, h - 10);
+  }
+
+  function drawFtChart(res) {
+    const canvas = document.getElementById("ftChartCanvas");
+    if (!canvas || canvas.offsetParent === null) return;
+    const { ctx, w, h } = setupCanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = { top: 24, right: 24, bottom: 42, left: 50 };
+    const pw = w - pad.left - pad.right;
+    const ph = h - pad.top - pad.bottom;
+
+    const pToX = (p) => pad.left + p * pw;
+    const ftToY = (ft) => pad.top + ph - ((ft - 0.5) / 0.5) * ph;
+
+    const y075 = ftToY(0.75);
+    ctx.fillStyle = "rgba(220, 38, 38, 0.08)";
+    ctx.fillRect(pad.left, y075, pw, pad.top + ph - y075);
+
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = "#dc2626";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y075);
+    ctx.lineTo(pad.left + pw, y075);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "#dc2626";
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText("Design Minimum F_T = 0.75", pad.left + pw - 6, y075 + 12);
+
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    ctx.fillStyle = "#64748b";
+    ctx.font = "11px sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+
+    for (let ft = 0.5; ft <= 1.001; ft += 0.1) {
+      const y = ftToY(ft);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(pad.left + pw, y);
+      ctx.stroke();
+      ctx.fillText(ft.toFixed(1), pad.left - 6, y);
+    }
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (let p = 0; p <= 1.001; p += 0.1) {
+      const x = pToX(p);
+      ctx.beginPath();
+      ctx.moveTo(x, pad.top);
+      ctx.lineTo(x, pad.top + ph);
+      ctx.stroke();
+      ctx.fillText(p.toFixed(1), x, pad.top + ph + 6);
+    }
+
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText("Temperature Effectiveness P = (T_t,out - T_t,in) / (T_s,in - T_t,in)", pad.left + pw / 2, h - 14);
+
+    const rValues = [0.2, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0];
+    const palette = ["#0284c7", "#0d9488", "#059669", "#65a30d", "#d97706", "#ea580c", "#e11d48"];
+
+    rValues.forEach((rVal, idx) => {
+      ctx.strokeStyle = palette[idx];
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      let started = false;
+      let lastPt = null;
+
+      for (let p = 0.005; p <= 0.98; p += 0.005) {
+        const ft = calcFt_1_2(p, rVal);
+        if (ft < 0.5) break;
+        const x = pToX(p);
+        const y = ftToY(ft);
+        if (!started) {
+          ctx.moveTo(x, y);
+          started = true;
+        } else {
+          ctx.lineTo(x, y);
+        }
+        lastPt = { x, y };
+      }
+      ctx.stroke();
+
+      if (lastPt) {
+        ctx.fillStyle = palette[idx];
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`R=${rVal}`, Math.min(pad.left + pw - 28, lastPt.x + 3), lastPt.y);
+      }
+    });
+
+    const curP = Math.max(0, Math.min(1, res.P));
+    const curFt = Math.max(0.5, Math.min(1.0, res.ft));
+    const cx = pToX(curP);
+    const cy = ftToY(curFt);
+
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx, pad.top);
+    ctx.lineTo(cx, pad.top + ph);
+    ctx.moveTo(pad.left, cy);
+    ctx.lineTo(pad.left + pw, cy);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = curP > 0.65 ? "right" : "left";
+    ctx.fillText(
+      `Operating Pt (P=${res.P.toFixed(2)}, R=${res.R.toFixed(2)}, F_T=${res.ft.toFixed(2)})`,
+      cx + (curP > 0.65 ? -10 : 10),
+      cy - 10
+    );
+  }
+
+  function drawBaffleTradeOffChart(res, st) {
+    const canvas = document.getElementById("baffleChartCanvas");
+    if (!canvas || canvas.offsetParent === null) return;
+    const { ctx, w, h } = setupCanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = { top: 24, right: 54, bottom: 42, left: 54 };
+    const pw = w - pad.left - pad.right;
+    const ph = h - pad.top - pad.bottom;
+
+    const ratios = [];
+    const areas = [];
+    const dps = [];
+
+    for (let b = 0.20; b <= 1.001; b += 0.025) {
+      const simState = Object.assign({}, st, { baffleRatio: b, mode: "sizing" });
+      const simRes = solveExchanger(simState);
+      ratios.push(b);
+      areas.push(simRes.areaReq);
+      dps.push(simRes.dpShell);
+    }
+
+    const maxArea = Math.ceil(Math.max(...areas) * 1.15);
+    const maxDp = Math.ceil(Math.max(...dps) * 1.1);
+
+    const bToX = (b) => pad.left + ((b - 0.20) / 0.80) * pw;
+    const areaToY = (a) => pad.top + ph - (a / maxArea) * ph;
+    const dpToY = (dp) => pad.top + ph - (dp / maxDp) * ph;
+
+    ctx.fillStyle = "rgba(5, 150, 105, 0.09)";
+    ctx.fillRect(bToX(0.35), pad.top, bToX(0.60) - bToX(0.35), ph);
+    ctx.fillStyle = "#059669";
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("TEMA Economic Sweet Spot", (bToX(0.35) + bToX(0.60)) / 2, pad.top + 12);
+
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    ctx.font = "11px sans-serif";
+    for (let i = 0; i <= 5; i++) {
+      const y = pad.top + (i / 5) * ph;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(pad.left + pw, y);
+      ctx.stroke();
+
+      const aVal = maxArea * (1 - i / 5);
+      ctx.fillStyle = "#0284c7";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(Math.round(aVal) + " m²", pad.left - 6, y);
+
+      const dpVal = maxDp * (1 - i / 5);
+      ctx.fillStyle = "#e11d48";
+      ctx.textAlign = "left";
+      ctx.fillText(Math.round(dpVal) + " kPa", pad.left + pw + 6, y);
+    }
+
+    ctx.fillStyle = "#64748b";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (let b = 0.2; b <= 1.001; b += 0.1) {
+      const x = bToX(b);
+      ctx.fillText(b.toFixed(1), x, pad.top + ph + 6);
+    }
+
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText("Baffle Spacing Ratio (B / D_s)", pad.left + pw / 2, h - 14);
+
+    ctx.strokeStyle = "#0284c7";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ratios.forEach((b, i) => {
+      const x = bToX(b);
+      const y = areaToY(areas[i]);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    ctx.strokeStyle = "#e11d48";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ratios.forEach((b, i) => {
+      const x = bToX(b);
+      const y = dpToY(dps[i]);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    const curX = bToX(st.baffleRatio);
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(curX, pad.top);
+    ctx.lineTo(curX, pad.top + ph);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "#0284c7";
+    ctx.beginPath();
+    ctx.arc(curX, areaToY(res.areaReq), 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#e11d48";
+    ctx.beginPath();
+    ctx.arc(curX, dpToY(res.dpShell), 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#0284c7";
+    ctx.fillText("— Required Area A_req (Capital Cost)", pad.left + 8, pad.top + 28);
+    ctx.fillStyle = "#e11d48";
+    ctx.fillText("— Shell Pressure Drop ΔP_shell (Pumping Cost)", pad.left + 8, pad.top + 44);
+  }
+
+  // =========================================================================
+  // UI UPDATE & SYNCHRONIZATION
+  // =========================================================================
+  function syncTabVisuals() {
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === state.activeTab);
+    });
+    document.querySelectorAll(".tab-panel").forEach(p => {
+      p.classList.toggle("active", p.id === "tab-" + state.activeTab);
+    });
+  }
+
+  function syncControlsFromState() {
+    syncTabVisuals();
+
+    document.getElementById("btnModeSizing").classList.toggle("active", state.mode === "sizing");
+    document.getElementById("btnModeRating").classList.toggle("active", state.mode === "rating");
+
+    document.getElementById("flowConfig").value = state.config;
+    document.getElementById("areaAvail").value = state.areaAvail;
+    document.getElementById("mh").value = state.mh;
+    document.getElementById("cph").value = state.cph;
+    document.getElementById("thin").value = state.thin;
+    document.getElementById("thout").value = state.thout;
+    document.getElementById("mc").value = state.mc;
+    document.getElementById("cpc").value = state.cpc;
+    document.getElementById("tcin").value = state.tcin;
+    document.getElementById("hiBase").value = state.hiBase;
+    document.getElementById("hoBase").value = state.hoBase;
+    document.getElementById("rf").value = state.rf;
+    document.getElementById("baffleRatio").value = state.baffleRatio;
+    document.getElementById("tubePasses").value = String(state.tubePasses);
+
+    const thoutGroup = document.getElementById("groupThout");
+    thoutGroup.style.opacity = state.mode === "rating" ? "0.45" : "1";
+    document.getElementById("thout").disabled = state.mode === "rating";
+    document.getElementById("labelAreaInput").innerHTML = state.mode === "rating"
+      ? "Fixed Exchanger Area A<sub>installed</sub>"
+      : "Available / Installed Area A<sub>installed</sub>";
+  }
+
+  function updateChallengeUI(res) {
+    CHALLENGES.forEach((ch, idx) => {
+      if (ch.check(res, state).every(c => c.pass)) {
+        state.solvedChallenges.add(idx);
+      }
+    });
+
+    document.getElementById("challengeScoreBadge").textContent =
+      `${state.solvedChallenges.size} / ${CHALLENGES.length} Solved`;
+
+    const listEl = document.getElementById("challengeList");
+    listEl.innerHTML = "";
+    CHALLENGES.forEach((ch, idx) => {
+      const div = document.createElement("div");
+      const isSolved = state.solvedChallenges.has(idx);
+      div.className = "challenge-item" +
+        (idx === state.activeChallengeIdx ? " active" : "") +
+        (isSolved ? " solved" : "");
+      div.innerHTML = `
+        <div class="challenge-item-header">
+          <span>${ch.title}</span>
+          <span class="badge-pill ${isSolved ? "badge-green" : "badge-amber"}">${isSolved ? "Solved" : "Open"}</span>
+        </div>
+        <div class="challenge-item-desc">${ch.shortDesc}</div>
+      `;
+      div.addEventListener("click", () => {
+        state.activeChallengeIdx = idx;
+        document.getElementById("challengeHintBox").classList.remove("visible");
+        updateChallengeUI(res);
+      });
+      listEl.appendChild(div);
+    });
+
+    const activeCh = CHALLENGES[state.activeChallengeIdx];
+    const activeChecks = activeCh.check(res, state);
+    const allPassed = activeChecks.every(c => c.pass);
+
+    document.getElementById("activeChallengeTitle").textContent = activeCh.title;
+    document.getElementById("activeChallengePrompt").textContent = activeCh.prompt;
+    document.getElementById("challengeHintBox").textContent = "Hint: " + activeCh.hint;
+
+    const statusBadge = document.getElementById("activeChallengeStatus");
+    statusBadge.textContent = allPassed ? "All Specs Met!" : "Adjust Sandbox to Solve";
+    statusBadge.className = "badge-pill " + (allPassed ? "badge-green" : "badge-amber");
+
+    const ul = document.getElementById("specChecklist");
+    ul.innerHTML = "";
+    activeChecks.forEach(item => {
+      const li = document.createElement("li");
+      li.className = item.pass ? "pass" : "fail";
+      li.innerHTML = `
+        <span>${item.label}</span>
+        <span>${item.pass ? "PASS ✓" : "FAIL ✗"}</span>
+      `;
+      ul.appendChild(li);
+    });
+  }
+
+  function updateAll() {
+    const res = solveExchanger(state);
+
+    const configLabels = {
+      "counter": "1-1 Counter",
+      "cocurrent": "1-1 Co-Current",
+      "1-2": "1-2 S&T",
+      "2-4": "2-4 S&T"
+    };
+    document.getElementById("valConfigBadge").textContent = configLabels[state.config];
+    document.getElementById("dispAreaAvail").innerHTML = `${state.areaAvail.toFixed(1)} m&sup2;`;
+    document.getElementById("dispMh").textContent = `${state.mh.toFixed(1)} kg/s`;
+    document.getElementById("dispCph").innerHTML = `${state.cph.toFixed(2)} kJ/kg&middot;K`;
+    document.getElementById("dispThin").innerHTML = `${state.thin.toFixed(1)} &deg;C`;
+    document.getElementById("dispThout").innerHTML = `${res.thout.toFixed(1)} &deg;C`;
+    document.getElementById("dispMc").textContent = `${state.mc.toFixed(1)} kg/s`;
+    document.getElementById("dispCpc").innerHTML = `${state.cpc.toFixed(2)} kJ/kg&middot;K`;
+    document.getElementById("dispTcin").innerHTML = `${state.tcin.toFixed(1)} &deg;C`;
+    document.getElementById("dispHi").innerHTML = `${Math.round(res.hi)} W/m&sup2;&middot;K`;
+    document.getElementById("dispHo").innerHTML = `${Math.round(res.ho)} W/m&sup2;&middot;K`;
+    document.getElementById("dispRf").innerHTML = `${state.rf.toFixed(5)} m&sup2;&middot;K/W`;
+    document.getElementById("dispBaffle").textContent = state.baffleRatio.toFixed(2);
+    document.getElementById("dispPasses").textContent = `${state.tubePasses} Pass${state.tubePasses > 1 ? "es" : ""}`;
+
+    const dutyStr = res.Q_kW >= 1000
+      ? `${(res.Q_kW / 1000).toFixed(2)} MW`
+      : `${res.Q_kW.toFixed(0)} kW`;
+    document.getElementById("kpiDuty").textContent = dutyStr;
+    document.getElementById("kpiTcout").innerHTML = state.mode === "rating"
+      ? `T<sub>h,out</sub>=${res.thout.toFixed(1)}&deg; | T<sub>c,out</sub>=${res.tcout.toFixed(1)}&deg;`
+      : `T<sub>c,out</sub> = ${res.tcout.toFixed(1)} &deg;C`;
+    document.getElementById("kpiEps").innerHTML = `&epsilon; = ${(res.eps * 100).toFixed(1)}%`;
+
+    document.getElementById("kpiUdirty").innerHTML = `${Math.round(res.Udirty)} W/m&sup2;&middot;K`;
+    document.getElementById("kpiUclean").innerHTML = `U<sub>clean</sub> = ${Math.round(res.Uclean)}`;
+    const cfBadge = document.getElementById("kpiCleanPct");
+    cfBadge.textContent = `CF = ${res.cleanlinessFactor.toFixed(1)}%`;
+    cfBadge.className = "badge-pill " + (res.cleanlinessFactor >= 70 ? "badge-green" : res.cleanlinessFactor >= 55 ? "badge-amber" : "badge-red");
+
+    document.getElementById("kpiLmtd").innerHTML = `${res.lmtd.toFixed(1)} &deg;C`;
+    document.getElementById("kpiDteff").innerHTML = `&Delta;T<sub>eff</sub> = ${res.dTeff.toFixed(1)} &deg;C`;
+    const ftBadge = document.getElementById("kpiFtBadge");
+    ftBadge.innerHTML = `F<sub>T</sub> = ${res.ft.toFixed(3)}`;
+    ftBadge.className = "badge-pill " + (res.ft >= 0.80 ? "badge-green" : res.ft >= 0.75 ? "badge-amber" : "badge-red");
+
+    document.getElementById("kpiAreaTitle").innerHTML = state.mode === "sizing"
+      ? "Required Area A<sub>req</sub>"
+      : "Fixed Area A<sub>installed</sub>";
+    document.getElementById("kpiArea").innerHTML = `${res.areaReq.toFixed(1)} m&sup2;`;
+    document.getElementById("kpiAreaClean").innerHTML = `A<sub>installed</sub> = ${state.areaAvail.toFixed(1)} m&sup2;`;
+    const odBadge = document.getElementById("kpiOverdesign");
+    if (state.mode === "sizing") {
+      const sign = res.overdesign >= 0 ? "+" : "";
+      odBadge.textContent = `${sign}${res.overdesign.toFixed(1)}% Margin`;
+      odBadge.className = "badge-pill " + (res.overdesign >= 10 ? "badge-green" : res.overdesign >= 0 ? "badge-amber" : "badge-red");
+    } else {
+      odBadge.textContent = `NTU = ${res.ntu.toFixed(2)}`;
+      odBadge.className = "badge-pill badge-green";
+    }
+
+    document.getElementById("kpiDpTotal").textContent = `${res.dpTotal.toFixed(1)} kPa`;
+    document.getElementById("kpiDpSplit").innerHTML = `&Delta;P<sub>tube</sub>: ${res.dpTube.toFixed(0)} | &Delta;P<sub>shell</sub>: ${res.dpShell.toFixed(0)}`;
+    const dpBadge = document.getElementById("kpiDpBadge");
+    dpBadge.textContent = res.dpTotal <= 60 ? "Nominal" : res.dpTotal <= 90 ? "Elevated" : "High ΔP";
+    dpBadge.className = "badge-pill " + (res.dpTotal <= 60 ? "badge-green" : res.dpTotal <= 90 ? "badge-amber" : "badge-red");
+
+    const banner = document.getElementById("statusBanner");
+    const statusIcon = document.getElementById("statusIcon");
+    const statusText = document.getElementById("statusText");
+
+    if (res.clampedWarning) {
+      banner.className = "alert-banner alert-danger";
+      statusIcon.innerHTML = "&#9888;";
+      statusText.textContent = res.clampedWarning;
+    } else if (res.ft < 0.75) {
+      banner.className = "alert-banner alert-danger";
+      statusIcon.innerHTML = "&#9888;";
+      statusText.innerHTML = `Design Rule Violation: F<sub>T</sub> = ${res.ft.toFixed(3)} (&lt; 0.75) due to severe temperature cross! Add shell passes (e.g., 2-4 S&amp;T) or raise cooling flow.`;
+    } else if (res.dpTotal > 90) {
+      banner.className = "alert-banner alert-warn";
+      statusIcon.innerHTML = "&#9888;";
+      statusText.innerHTML = `High Hydraulic Pressure Drop (&Delta;P<sub>total</sub> = ${res.dpTotal.toFixed(1)} kPa). Consider widening baffle spacing (B/D<sub>s</sub>) or reducing tube passes.`;
+    } else if (state.mode === "sizing" && res.overdesign < 0) {
+      banner.className = "alert-banner alert-warn";
+      statusIcon.innerHTML = "&#9888;";
+      statusText.innerHTML = `Under-sized Exchanger: Required dirty area (${res.areaReq.toFixed(1)} m&sup2;) exceeds installed area (${state.areaAvail.toFixed(1)} m&sup2;) by ${Math.abs(res.overdesign).toFixed(1)}%.`;
+    } else if (res.ft < 0.80) {
+      banner.className = "alert-banner alert-warn";
+      statusIcon.innerHTML = "&#9888;";
+      statusText.innerHTML = `Marginal F<sub>T</sub> = ${res.ft.toFixed(3)} (0.75 &ndash; 0.80). Unit is operable, but sensitive to temperature fluctuations.`;
+    } else {
+      banner.className = "alert-banner alert-ok";
+      statusIcon.innerHTML = "&#10003;";
+      statusText.innerHTML = `Design Feasible: F<sub>T</sub> = ${res.ft.toFixed(3)} (&ge; 0.80), Cleanliness Factor = ${res.cleanlinessFactor.toFixed(1)}%, and hydraulic &Delta;P is within TEMA limits.`;
+    }
+
+    const pctShell = (res.rShell / res.rDirtyTotal) * 100;
+    const pctFouling = (res.rFouling / res.rDirtyTotal) * 100;
+    const pctWall = (res.rWall / res.rDirtyTotal) * 100;
+    const pctTube = (res.rTube / res.rDirtyTotal) * 100;
+
+    document.getElementById("totalResLabel").innerHTML = `R<sub>total</sub> = ${res.rDirtyTotal.toExponential(2)} m&sup2;&middot;K/W`;
+    document.getElementById("segHo").style.width = `${pctShell}%`;
+    document.getElementById("segHo").textContent = pctShell > 12 ? `Shell ${pctShell.toFixed(0)}%` : "";
+    document.getElementById("segRf").style.width = `${pctFouling}%`;
+    document.getElementById("segRf").textContent = pctFouling > 12 ? `Fouling ${pctFouling.toFixed(0)}%` : "";
+    document.getElementById("segWall").style.width = `${pctWall}%`;
+    document.getElementById("segHi").style.width = `${pctTube}%`;
+    document.getElementById("segHi").textContent = pctTube > 12 ? `Tube ${pctTube.toFixed(0)}%` : "";
+
+    document.getElementById("legHo").innerHTML = `Shell Film (1/h<sub>o</sub>): ${pctShell.toFixed(1)}%`;
+    document.getElementById("legRf").innerHTML = `Fouling (R<sub>f</sub>): ${pctFouling.toFixed(1)}%`;
+    document.getElementById("legWall").innerHTML = `Wall (R<sub>w</sub>): ${pctWall.toFixed(1)}%`;
+    document.getElementById("legHi").innerHTML = `Tube Film (1/h<sub>i</sub>): ${pctTube.toFixed(1)}%`;
+
+    document.getElementById("eqEnergy").innerHTML =
+      `C<sub>h</sub> = ${res.Ch.toFixed(2)} kW/K | C<sub>c</sub> = ${res.Cc.toFixed(2)} kW/K (C<sub>r</sub> = ${res.Cr.toFixed(2)})<br>` +
+      `Q = ${res.Ch.toFixed(2)} &times; (${state.thin.toFixed(1)} &minus; ${res.thout.toFixed(1)}) = ${res.Cc.toFixed(2)} &times; (${res.tcout.toFixed(1)} &minus; ${state.tcin.toFixed(1)})`;
+    document.getElementById("eqEnergyRes").innerHTML = `Q = ${res.Q_kW.toFixed(1)} kW (${(res.Q_kW / 1000).toFixed(2)} MW)`;
+
+    document.getElementById("eqLmtd").innerHTML =
+      `&Delta;T<sub>1</sub> = ${res.dT1.toFixed(1)} &deg;C | &Delta;T<sub>2</sub> = ${res.dT2.toFixed(1)} &deg;C<br>` +
+      `&Delta;T<sub>lm</sub> = (${res.dT1.toFixed(1)} &minus; ${res.dT2.toFixed(1)}) / ln(${res.dT1.toFixed(1)} / ${res.dT2.toFixed(1)})`;
+    document.getElementById("eqLmtdRes").innerHTML = `&Delta;T<sub>lm</sub> = ${res.lmtd.toFixed(2)} &deg;C`;
+
+    document.getElementById("eqFt").innerHTML =
+      `P = (${res.tcout.toFixed(1)} &minus; ${state.tcin.toFixed(1)}) / (${state.thin.toFixed(1)} &minus; ${state.tcin.toFixed(1)}) = ${res.P.toFixed(3)}<br>` +
+      `R = (${state.thin.toFixed(1)} &minus; ${res.thout.toFixed(1)}) / (${res.tcout.toFixed(1)} &minus; ${state.tcin.toFixed(1)}) = ${res.R.toFixed(3)}`;
+    document.getElementById("eqFtRes").innerHTML = `F<sub>T</sub> = ${res.ft.toFixed(3)} (${configLabels[state.config]})`;
+
+    document.getElementById("eqDesign").innerHTML =
+      `1/U<sub>dirty</sub> = 1/${Math.round(res.ho)} + ${state.rf.toFixed(5)} + 0.00006 + 1/${Math.round(res.hi)}<br>` +
+      `NTU = (${Math.round(res.Udirty)} &times; ${res.areaReq.toFixed(1)}) / (${(res.Cmin * 1000).toFixed(0)}) = ${res.ntu.toFixed(2)} | &epsilon; = ${(res.eps * 100).toFixed(1)}%`;
+    document.getElementById("eqDesignRes").innerHTML = state.mode === "sizing"
+      ? `A<sub>req</sub> = ${res.areaReq.toFixed(1)} m&sup2; (Installed: ${state.areaAvail.toFixed(1)} m&sup2;)`
+      : `Solved T<sub>h,out</sub> = ${res.thout.toFixed(1)} &deg;C, T<sub>c,out</sub> = ${res.tcout.toFixed(1)} &deg;C`;
+
+    document.getElementById("tempPinchLabel").innerHTML = `Min Approach: ${res.minApproach.toFixed(1)} &deg;C`;
+    document.getElementById("schematicLabel").textContent =
+      state.config === "2-4" ? "2 TEMA E-Shells in Series" : "1 TEMA E-Shell";
+
+    document.getElementById("chartFtBadge").textContent =
+      `Current: P=${res.P.toFixed(2)}, R=${res.R.toFixed(2)}, F_T=${res.ft.toFixed(2)}`;
+    document.getElementById("chartBaffleBadge").textContent =
+      `Current B/D_s = ${state.baffleRatio.toFixed(2)} (ΔP_shell = ${res.dpShell.toFixed(1)} kPa)`;
+
+    drawTempProfile(res, state);
+    drawSchematic(res, state);
+    drawFtChart(res);
+    drawBaffleTradeOffChart(res, state);
+
+    updateChallengeUI(res);
+  }
+
+  // =========================================================================
+  // EVENT LISTENERS
+  // =========================================================================
+  function bindEvents() {
+    document.getElementById("btnCopyShareLink").addEventListener("click", copyShareableLink);
+    document.getElementById("btnDownloadHtml").addEventListener("click", downloadStandaloneHtml);
+
+    document.getElementById("btnResetDefaults").addEventListener("click", () => {
+      Object.assign(state, DEFAULT_STATE);
+      state.solvedChallenges.clear();
+      document.querySelectorAll(".btn-preset").forEach(b => b.classList.toggle("active", b.dataset.preset === "crude"));
+      syncControlsFromState();
+      updateAll();
+      showToast("Reset to nominal Crude Oil Cooler defaults.");
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeTab = btn.dataset.tab;
+        syncTabVisuals();
+        updateAll();
+      });
+    });
+
+    document.querySelectorAll(".btn-preset").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".btn-preset").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = PRESETS[btn.dataset.preset];
+        if (p) {
+          Object.assign(state, p);
+          syncControlsFromState();
+          updateAll();
+        }
+      });
+    });
+
+    document.getElementById("btnModeSizing").addEventListener("click", () => {
+      state.mode = "sizing";
+      syncControlsFromState();
+      updateAll();
+    });
+
+    document.getElementById("btnModeRating").addEventListener("click", () => {
+      state.mode = "rating";
+      syncControlsFromState();
+      updateAll();
+    });
+
+    document.getElementById("flowConfig").addEventListener("change", (e) => {
+      state.config = e.target.value;
+      if ((state.config === "1-2" || state.config === "2-4") && state.tubePasses === 1) {
+        state.tubePasses = 2;
+      } else if ((state.config === "counter" || state.config === "cocurrent") && state.tubePasses > 1) {
+        state.tubePasses = 1;
+      }
+      syncControlsFromState();
+      updateAll();
+    });
+
+    document.getElementById("tubePasses").addEventListener("change", (e) => {
+      state.tubePasses = parseInt(e.target.value, 10);
+      if (state.tubePasses === 1 && (state.config === "1-2" || state.config === "2-4")) {
+        state.config = "counter";
+      } else if (state.tubePasses > 1 && (state.config === "counter" || state.config === "cocurrent")) {
+        state.config = "1-2";
+      }
+      syncControlsFromState();
+      updateAll();
+    });
+
+    const sliderBindings = [
+      ["areaAvail", "areaAvail"],
+      ["mh", "mh"],
+      ["cph", "cph"],
+      ["thin", "thin"],
+      ["thout", "thout"],
+      ["mc", "mc"],
+      ["cpc", "cpc"],
+      ["tcin", "tcin"],
+      ["hiBase", "hiBase"],
+      ["hoBase", "hoBase"],
+      ["rf", "rf"],
+      ["baffleRatio", "baffleRatio"]
+    ];
+
+    sliderBindings.forEach(([domId, stateKey]) => {
+      document.getElementById(domId).addEventListener("input", (e) => {
+        state[stateKey] = parseFloat(e.target.value);
+        document.querySelectorAll(".btn-preset").forEach(b => b.classList.remove("active"));
+        updateAll();
+      });
+    });
+
+    document.querySelectorAll(".fouling-markers span").forEach(el => {
+      el.addEventListener("click", () => {
+        state.rf = parseFloat(el.dataset.rf);
+        document.getElementById("rf").value = state.rf;
+        updateAll();
+      });
+    });
+
+    document.getElementById("btnLoadChallengeCase").addEventListener("click", () => {
+      const ch = CHALLENGES[state.activeChallengeIdx];
+      Object.assign(state, ch.initialState);
+      syncControlsFromState();
+      updateAll();
+      showToast("Initial challenge case loaded into Sandbox!");
+    });
+
+    document.getElementById("btnGoToSandbox").addEventListener("click", () => {
+      state.activeTab = "sandbox";
+      syncTabVisuals();
+      updateAll();
+    });
+
+    document.getElementById("btnToggleHint").addEventListener("click", () => {
+      document.getElementById("challengeHintBox").classList.toggle("visible");
+    });
+
+    window.addEventListener("resize", () => {
+      updateAll();
+    });
+  }
+
+  // =========================================================================
+  // INITIALIZE
+  // =========================================================================
+  loadStateFromHash();
+  bindEvents();
+  syncControlsFromState();
+  updateAll();
+})();
+</script>
+</body>
+</html>
